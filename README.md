@@ -61,6 +61,30 @@ precondition(connections.value(forKey: "lobby") == nil)
 
 The first connection inserts `1`. The closure runs only for an existing room. Returning `false` keeps the updated count, and returning `true` removes the room. A disconnect for an absent room leaves the tree unchanged.
 
+## Prefix search with Trie
+
+Use `Trie<Key, Value, Lock>` to store values by collection key and find them by element prefix. For example, `Trie<String, Value, Lock>` follows characters and `Trie<[UInt8], Value, Lock>` follows bytes. A bucket stores key suffixes in an array until it exceeds `bucketCapacity`. The trie then groups the entries by their next element. Empty branches are removed when their last key is deleted.
+
+Choose `RWLock` for concurrent reads, `OSAllocatedUnfairLock<Void>` for exclusive access, or `VoidLock` for single-context or externally synchronized use.
+
+The optional normalization closure is applied to keys and queries. Equal normalized keys share one entry. Keep the closure deterministic and safe to call concurrently. Prefix results have unspecified order, and an empty normalized prefix matches every key.
+
+```swift
+import Foundation
+import SwanCore
+import SwanTree
+
+let names = Trie<String, String, RWLock>(bucketCapacity: 8) { key in
+    key.folding(options: [.caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+}
+
+names.updateValue("Кот", forKey: "Кот")
+names.updateValue("Котик", forKey: "Котик")
+names.updateValue("Кит", forKey: "Кит")
+
+let matches = names.values(withPrefix: "КОТ") // "Кот" and "Котик"
+```
+
 ## Balancing strategies
 
 AVL balancing is the default. It keeps search, insertion, and removal at O(log n) in the worst case. Pass `balancing: .redBlack` to use a left-leaning red-black tree with the same worst-case bounds. Pass `balancing: .unbalanced` to omit rotations. An unbalanced tree can take O(n) per operation.
