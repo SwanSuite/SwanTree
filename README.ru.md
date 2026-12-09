@@ -24,6 +24,43 @@ let removed = tree.removeValue(forKey: 10)
 
 У каждого ключа одно значение. Обновление существующего ключа заменяет значение и возвращает предыдущее. `inOrder()` возвращает массив записей по возрастанию ключей. Для обхода без создания массива используйте `forEachInOrder`. Обработчик выполняется под блокировкой чтения, поэтому из него нельзя повторно обращаться к дереву.
 
+## Счётчик активных подключений по комнатам
+
+Метод `updateValue(forKey:inserting:removeIf:)` позволяет считать активные подключения в каждой комнате, даже если события приходят из разных потоков. Дерево держит блокировку записи на протяжении всего обновления, включая балансировку.
+
+```swift
+import SwanCore
+import SwanTree
+
+let connections = BinarySearchTree<String, Int, RWLock>()
+
+func connected(to room: String) {
+    connections.updateValue(forKey: room, inserting: 1) { count in
+        count += 1
+        return false
+    }
+}
+
+func disconnected(from room: String) {
+    connections.updateValue(forKey: room) { count in
+        count -= 1
+        return count == 0
+    }
+}
+
+connected(to: "lobby")
+connected(to: "lobby")
+precondition(connections.value(forKey: "lobby") == 2)
+
+disconnected(from: "lobby")
+precondition(connections.value(forKey: "lobby") == 1)
+
+disconnected(from: "lobby")
+precondition(connections.value(forKey: "lobby") == nil)
+```
+
+Первое подключение записывает `1`. Замыкание вызывается только для существующей комнаты. При возврате `false` новый счётчик сохраняется, при возврате `true` запись о комнате удаляется. Отключение от комнаты, которой уже нет в дереве, оставляет дерево без изменений.
+
 ## Стратегии балансировки
 
 | Стратегия | Поведение |

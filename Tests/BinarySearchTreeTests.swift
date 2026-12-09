@@ -6,6 +6,7 @@
 //
 
 import Darwin
+import Dispatch
 import SwanCore
 @testable import SwanTree
 import Testing
@@ -36,6 +37,48 @@ struct BinarySearchTreeTests {
         #expect(tree.updateValue("new", forKey: 1) == .some(nil))
         #expect(tree.removeValue(forKey: 1) == .some("new"))
         #expect(tree.value(forKey: 1) == nil)
+    }
+
+    @Test
+    func atomicUpdateCanInsertStoredNilModifyAndRemove() {
+        let tree = BinarySearchTree<Int, String?, RWLock>()
+
+        tree.updateValue(forKey: 1, inserting: .some(nil)) { _ in
+            Issue.record("The key did not exist")
+            return false
+        }
+        #expect(tree.value(forKey: 1) == .some(nil))
+        #expect(tree.count == 1)
+
+        func unexpectedReplacement() -> String? {
+            Issue.record("An existing key does not need an initial value")
+            return "replacement"
+        }
+        tree.updateValue(forKey: 1, inserting: unexpectedReplacement()) { value in
+            #expect(value == nil)
+            value = "updated"
+            return false
+        }
+        #expect(tree.value(forKey: 1) == "updated")
+        tree.updateValue(forKey: 1, removeIf: { $0 == "updated" })
+        tree.updateValue(forKey: 1) { _ in
+            Issue.record("The key was removed")
+            return false
+        }
+        #expect(tree.isEmpty)
+    }
+
+    @Test
+    func concurrentUpdatesCreateAndIncrementOneEntry() {
+        let tree = BinarySearchTree<Int, Int, RWLock>()
+        DispatchQueue.concurrentPerform(iterations: 500) { _ in
+            tree.updateValue(forKey: 1, inserting: 1) { value in
+                value += 1
+                return false
+            }
+        }
+        #expect(tree.count == 1)
+        #expect(tree.value(forKey: 1) == 500)
     }
 
     @Test(arguments: [[3, 2, 1], [1, 2, 3], [3, 1, 2], [1, 3, 2]])

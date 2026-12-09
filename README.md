@@ -24,6 +24,43 @@ let removed = tree.removeValue(forKey: 10)
 
 Each key has one value. Updating an existing key replaces its value and returns the previous one. `inOrder()` returns an array in ascending key order. Use `forEachInOrder` to visit entries without building an array. The callback runs under the read lock, so avoid calling tree methods from it.
 
+## Count active connections by room
+
+Use `updateValue(forKey:inserting:removeIf:)` to count active connections by room, even when events arrive on different threads. The tree holds its write lock throughout each update, including any rebalancing.
+
+```swift
+import SwanCore
+import SwanTree
+
+let connections = BinarySearchTree<String, Int, RWLock>()
+
+func connected(to room: String) {
+    connections.updateValue(forKey: room, inserting: 1) { count in
+        count += 1
+        return false
+    }
+}
+
+func disconnected(from room: String) {
+    connections.updateValue(forKey: room) { count in
+        count -= 1
+        return count == 0
+    }
+}
+
+connected(to: "lobby")
+connected(to: "lobby")
+precondition(connections.value(forKey: "lobby") == 2)
+
+disconnected(from: "lobby")
+precondition(connections.value(forKey: "lobby") == 1)
+
+disconnected(from: "lobby")
+precondition(connections.value(forKey: "lobby") == nil)
+```
+
+The first connection inserts `1`. The closure runs only for an existing room. Returning `false` keeps the updated count, and returning `true` removes the room. A disconnect for an absent room leaves the tree unchanged.
+
 ## Balancing strategies
 
 AVL balancing is the default. It keeps search, insertion, and removal at O(log n) in the worst case. Pass `balancing: .redBlack` to use a left-leaning red-black tree with the same worst-case bounds. Pass `balancing: .unbalanced` to omit rotations. An unbalanced tree can take O(n) per operation.

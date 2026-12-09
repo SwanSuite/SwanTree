@@ -75,6 +75,23 @@ public final class BinarySearchTree<Key: Comparable & Sendable, Value: Sendable,
         return try storage.withValue(forKey: key, body)
     }
 
+    /// Updates the entry under one write lock, including any insertion, removal, and rebalancing.
+    ///
+    /// For an existing key, passes its value to `removeIf` in place and removes the entry
+    /// if the callback returns true. Changes made before a throw remain in the stored value.
+    /// For a missing key, evaluates `initialValue` and inserts it if present.
+    /// Neither callback may reenter the tree.
+    public func updateValue(
+        forKey key: Key,
+        inserting initialValue: @autoclosure () -> Value? = nil,
+        removeIf: (inout Value) throws -> Bool
+    ) rethrows {
+        lock.writeLock()
+        defer { lock.unlock() }
+
+        try storage.updateValue(forKey: key, inserting: initialValue, removeIf: removeIf)
+    }
+
     /// Removes the value for the key. Returns `nil` if the key was absent.
     @discardableResult
     public func removeValue(forKey key: Key) -> Value? {
@@ -117,6 +134,11 @@ private protocol TreeStorage<Key, Value>: AnyObject {
     func accessValue(forKey key: Key) -> Value?
     func updateValue(_ value: Value, forKey key: Key) -> Value?
     func withValue<Result>(forKey key: Key, _ body: (inout Value) throws -> Result) rethrows -> Result?
+    func updateValue(
+        forKey key: Key,
+        inserting initialValue: () -> Value?,
+        removeIf: (inout Value) throws -> Bool
+    ) rethrows
     func removeValue(forKey key: Key) -> Value?
     func inOrder() -> [(key: Key, value: Value)]
     func forEachInOrder(_ body: (Key, Value) throws -> Void) rethrows
@@ -151,9 +173,7 @@ private final class StrategyTreeStorage<Key: Comparable, Value, Strategy: TreeBa
             return .some(node.updateValue(value))
         }
 
-        let node = Node(key: key, value: value, metadata: strategy.makeNodeMetadata())
-        root = strategy.insert(node, into: root, count: count + 1, state: &state)
-        count += 1
+        insertNewValue(value, forKey: key)
         return nil
     }
 
@@ -162,11 +182,24 @@ private final class StrategyTreeStorage<Key: Comparable, Value, Strategy: TreeBa
         return .some(try body(&node.value))
     }
 
+    func updateValue(
+        forKey key: Key,
+        inserting initialValue: () -> Value?,
+        removeIf: (inout Value) throws -> Bool
+    ) rethrows {
+        if let root, let node = root.find(key) {
+            if try removeIf(&node.value) {
+                removeExistingKey(key, from: root)
+            }
+        } else if let value = initialValue() {
+            insertNewValue(value, forKey: key)
+        }
+    }
+
     func removeValue(forKey key: Key) -> Value? {
         guard let root, let node = root.find(key) else { return nil }
         let value = node.value
-        self.root = strategy.remove(key, from: root, count: count - 1, state: &state)
-        count -= 1
+        removeExistingKey(key, from: root)
         return .some(value)
     }
 
@@ -189,6 +222,17 @@ private final class StrategyTreeStorage<Key: Comparable, Value, Strategy: TreeBa
                 cursor = node.right
             }
         }
+    }
+
+    private func insertNewValue(_ value: Value, forKey key: Key) {
+        let node = Node(key: key, value: value, metadata: strategy.makeNodeMetadata())
+        root = strategy.insert(node, into: root, count: count + 1, state: &state)
+        count += 1
+    }
+
+    private func removeExistingKey(_ key: Key, from root: Node) {
+        self.root = strategy.remove(key, from: root, count: count - 1, state: &state)
+        count -= 1
     }
 
     deinit {
