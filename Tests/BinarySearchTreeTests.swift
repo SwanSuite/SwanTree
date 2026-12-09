@@ -15,6 +15,14 @@ struct BinarySearchTreeTests {
     private typealias Tree = BinarySearchTree<Int, String, RWLock>
 
     @Test
+    func nodeTypeIsSharedByTreesWithDifferentLocks() {
+        let node = BinarySearchTree<Int, String, VoidLock>.Node<Int>(key: 1, value: "one", metadata: 2)
+        let sharedNode: Tree.Node<Int> = node
+        #expect(sharedNode === node)
+        #expect(sharedNode.metadata == 2)
+    }
+
+    @Test
     func updatesReplaceTheValueWithoutAddingASecondKey() {
         let tree = Tree()
         #expect(tree.isEmpty)
@@ -164,7 +172,7 @@ struct BinarySearchTreeTests {
         _ = blackHeight(tree.root(using: RedBlackTreeBalancingStrategy.self))
     }
 
-    private func blackHeight(_ node: TreeNode<Int, String, Bool>?) -> Int {
+    private func blackHeight(_ node: BinarySearchTreeNode<Int, String, Bool>?) -> Int {
         guard let node else { return 0 }
         #expect(node.right?.metadata != true)
         if node.metadata {
@@ -297,9 +305,9 @@ struct BinarySearchTreeTests {
         let rebalancesOnAccess = true
 
         func access<Key: Comparable, Value>(
-            _ key: Key, root: TreeNode<Key, Value, String>?,
+            _ key: Key, root: BinarySearchTreeNode<Key, Value, String>?,
             count: Int, state: inout Int
-        ) -> TreeNode<Key, Value, String>? {
+        ) -> BinarySearchTreeNode<Key, Value, String>? {
             guard let root, root.left?.key == key else { return root }
             return root.rotateRight()
         }
@@ -308,9 +316,9 @@ struct BinarySearchTreeTests {
         func makeNodeMetadata() -> String { "" }
 
         func insert<Key: Comparable, Value>(
-            _ node: TreeNode<Key, Value, String>, into root: TreeNode<Key, Value, String>?,
+            _ node: BinarySearchTreeNode<Key, Value, String>, into root: BinarySearchTreeNode<Key, Value, String>?,
             count: Int, state: inout Int
-        ) -> TreeNode<Key, Value, String> {
+        ) -> BinarySearchTreeNode<Key, Value, String> {
             state += 1
             node.metadata = "inserted at \(state)"
             return root?.inserting(node) { ancestor in
@@ -319,9 +327,9 @@ struct BinarySearchTreeTests {
         }
 
         func remove<Key: Comparable, Value>(
-            _ key: Key, from root: TreeNode<Key, Value, String>,
+            _ key: Key, from root: BinarySearchTreeNode<Key, Value, String>,
             count: Int, state: inout Int
-        ) -> TreeNode<Key, Value, String>? {
+        ) -> BinarySearchTreeNode<Key, Value, String>? {
             state += 1
             let root = root.removing(key) { ancestor in
                 ancestor.left == nil && ancestor.right != nil ? ancestor.rotateLeft() : ancestor
@@ -352,7 +360,7 @@ struct BinarySearchTreeTests {
     }
 
     private func validate<Metadata>(
-        _ node: TreeNode<Int, String, Metadata>?,
+        _ node: BinarySearchTreeNode<Int, String, Metadata>?,
         lower: Int? = nil,
         upper: Int? = nil,
         avl: Bool = false

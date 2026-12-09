@@ -14,16 +14,16 @@ public struct SplayTreeBalancingStrategy: TreeBalancingStrategy {
     public var rebalancesOnAccess: Bool { true }
 
     public func access<Key: Comparable, Value>(
-        _ key: Key, root: TreeNode<Key, Value, Void>?,
+        _ key: Key, root: BinarySearchTreeNode<Key, Value, Void>?,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Void>? {
+    ) -> BinarySearchTreeNode<Key, Value, Void>? {
         root.map { splay(key, from: $0) }
     }
 
     public func insert<Key: Comparable, Value>(
-        _ node: TreeNode<Key, Value, Void>, into root: TreeNode<Key, Value, Void>?,
+        _ node: BinarySearchTreeNode<Key, Value, Void>, into root: BinarySearchTreeNode<Key, Value, Void>?,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Void> {
+    ) -> BinarySearchTreeNode<Key, Value, Void> {
         guard let root else { return node }
         let pivot = splay(node.key, from: root)
         if node.key < pivot.key {
@@ -39,9 +39,9 @@ public struct SplayTreeBalancingStrategy: TreeBalancingStrategy {
     }
 
     public func remove<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Void>,
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Void>,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Void>? {
+    ) -> BinarySearchTreeNode<Key, Value, Void>? {
         let removed = splay(key, from: root)
         guard let left = removed.left else { return removed.right }
 
@@ -52,9 +52,9 @@ public struct SplayTreeBalancingStrategy: TreeBalancingStrategy {
     }
 
     private func splay<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Void>
-    ) -> TreeNode<Key, Value, Void> {
-        var path: [(node: TreeNode<Key, Value, Void>, goesLeft: Bool)] = []
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Void>
+    ) -> BinarySearchTreeNode<Key, Value, Void> {
+        var path: [(node: BinarySearchTreeNode<Key, Value, Void>, goesLeft: Bool)] = []
         var target = root
         while key != target.key {
             let goesLeft = key < target.key
@@ -94,8 +94,8 @@ public struct SplayTreeBalancingStrategy: TreeBalancingStrategy {
     }
 
     private func rotate<Key: Comparable, Value>(
-        _ node: TreeNode<Key, Value, Void>, promotingLeft: Bool
-    ) -> TreeNode<Key, Value, Void> {
+        _ node: BinarySearchTreeNode<Key, Value, Void>, promotingLeft: Bool
+    ) -> BinarySearchTreeNode<Key, Value, Void> {
         promotingLeft ? node.rotateRight() : node.rotateLeft()
     }
 }

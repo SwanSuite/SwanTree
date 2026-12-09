@@ -1,5 +1,5 @@
 //
-//  TreeNode.swift
+//  BinarySearchTreeNode.swift
 //  SwanTree
 //
 //  Copyright © 2026 SwanSuite. Licensed under the MIT License.
@@ -8,11 +8,11 @@
 /// A mutable node supplied to a balancing strategy during a structural update.
 ///
 /// A strategy must preserve key order and return an acyclic tree with one node per key.
-public final class TreeNode<Key: Comparable, Value, Metadata> {
+public final class BinarySearchTreeNode<Key: Comparable, Value, Metadata> {
     public private(set) var key: Key
     public internal(set) var value: Value
-    public var left: TreeNode?
-    public var right: TreeNode?
+    public var left: BinarySearchTreeNode?
+    public var right: BinarySearchTreeNode?
     public var metadata: Metadata
 
     public init(key: Key, value: Value, metadata: Metadata) {
@@ -22,13 +22,13 @@ public final class TreeNode<Key: Comparable, Value, Metadata> {
     }
 
     /// Replaces the key-value pair during a structural update.
-    public func replaceEntry(with node: TreeNode) {
+    public func replaceEntry(with node: BinarySearchTreeNode) {
         key = node.key
         value = node.value
     }
 
     /// Rotates left and returns the new subtree root. The strategy updates any metadata.
-    public func rotateLeft() -> TreeNode {
+    public func rotateLeft() -> BinarySearchTreeNode {
         guard let pivot = right else { return self }
         right = pivot.left
         pivot.left = self
@@ -36,7 +36,7 @@ public final class TreeNode<Key: Comparable, Value, Metadata> {
     }
 
     /// Rotates right and returns the new subtree root. The strategy updates any metadata.
-    public func rotateRight() -> TreeNode {
+    public func rotateRight() -> BinarySearchTreeNode {
         guard let pivot = left else { return self }
         left = pivot.right
         pivot.right = self
@@ -44,14 +44,14 @@ public final class TreeNode<Key: Comparable, Value, Metadata> {
     }
 
     /// Inserts an absent key by ordinary BST descent, then repairs ancestors bottom-up.
-    public func inserting(_ inserted: TreeNode, repairing repair: (TreeNode) -> TreeNode = { $0 }) -> TreeNode {
+    public func inserting(_ inserted: BinarySearchTreeNode, repairing repair: (BinarySearchTreeNode) -> BinarySearchTreeNode = { $0 }) -> BinarySearchTreeNode {
         var path: Path = []
         guard find(inserted.key, recording: &path) == nil else { return self }
         return restore(path, replacingWith: inserted, repairing: repair) ?? inserted
     }
 
     /// Removes a key by ordinary BST descent, then repairs ancestors bottom-up.
-    public func removing(_ key: Key, repairing repair: (TreeNode) -> TreeNode = { $0 }) -> TreeNode? {
+    public func removing(_ key: Key, repairing repair: (BinarySearchTreeNode) -> BinarySearchTreeNode = { $0 }) -> BinarySearchTreeNode? {
         var path: Path = []
         guard let node = find(key, recording: &path) else { return self }
         if node.left != nil, let right = node.right {
@@ -73,8 +73,8 @@ public final class TreeNode<Key: Comparable, Value, Metadata> {
         return previous
     }
 
-    func find(_ key: Key) -> TreeNode? {
-        var cursor: TreeNode? = self
+    func find(_ key: Key) -> BinarySearchTreeNode? {
+        var cursor: BinarySearchTreeNode? = self
         while let node = cursor {
             if key == node.key { return node }
             cursor = key < node.key ? node.left : node.right
@@ -82,10 +82,10 @@ public final class TreeNode<Key: Comparable, Value, Metadata> {
         return nil
     }
 
-    private typealias Path = [(node: TreeNode, goesLeft: Bool)]
+    private typealias Path = [(node: BinarySearchTreeNode, goesLeft: Bool)]
 
-    private func find(_ key: Key, recording path: inout Path) -> TreeNode? {
-        var cursor: TreeNode? = self
+    private func find(_ key: Key, recording path: inout Path) -> BinarySearchTreeNode? {
+        var cursor: BinarySearchTreeNode? = self
         while let node = cursor {
             if key == node.key { return node }
             let goesLeft = key < node.key
@@ -96,8 +96,8 @@ public final class TreeNode<Key: Comparable, Value, Metadata> {
     }
 
     private func restore(
-        _ path: Path, replacingWith replacement: TreeNode?, repairing repair: (TreeNode) -> TreeNode
-    ) -> TreeNode? {
+        _ path: Path, replacingWith replacement: BinarySearchTreeNode?, repairing repair: (BinarySearchTreeNode) -> BinarySearchTreeNode
+    ) -> BinarySearchTreeNode? {
         var subtree = replacement
         for (node, goesLeft) in path.reversed() {
             if goesLeft {
@@ -110,3 +110,7 @@ public final class TreeNode<Key: Comparable, Value, Metadata> {
         return subtree
     }
 }
+
+
+@available(*, deprecated, renamed: "BinarySearchTreeNode")
+public typealias TreeNode<Key: Comparable, Value, Metadata> = BinarySearchTreeNode<Key, Value, Metadata>

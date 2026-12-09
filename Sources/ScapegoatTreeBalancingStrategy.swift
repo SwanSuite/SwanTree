@@ -22,12 +22,12 @@ public struct ScapegoatTreeBalancingStrategy: TreeBalancingStrategy {
     public func makeState() -> State { State() }
 
     public func insert<Key: Comparable, Value>(
-        _ inserted: TreeNode<Key, Value, Void>, into root: TreeNode<Key, Value, Void>?,
+        _ inserted: BinarySearchTreeNode<Key, Value, Void>, into root: BinarySearchTreeNode<Key, Value, Void>?,
         count: Int, state: inout State
-    ) -> TreeNode<Key, Value, Void> {
+    ) -> BinarySearchTreeNode<Key, Value, Void> {
         state.maximumCount = max(state.maximumCount, count)
         let depthLimit = log(Double(state.maximumCount)) / log(1.5)
-        var path: [TreeNode<Key, Value, Void>] = []
+        var path: [BinarySearchTreeNode<Key, Value, Void>] = []
         var cursor = root
         while let node = cursor {
             path.append(node)
@@ -60,9 +60,9 @@ public struct ScapegoatTreeBalancingStrategy: TreeBalancingStrategy {
     }
 
     public func remove<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Void>,
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Void>,
         count: Int, state: inout State
-    ) -> TreeNode<Key, Value, Void>? {
+    ) -> BinarySearchTreeNode<Key, Value, Void>? {
         let root = root.removing(key)
         if count < state.maximumCount - count {
             state.maximumCount = count
@@ -71,7 +71,7 @@ public struct ScapegoatTreeBalancingStrategy: TreeBalancingStrategy {
         return root
     }
 
-    private func size<Key, Value>(of node: TreeNode<Key, Value, Void>?) -> Int {
+    private func size<Key, Value>(of node: BinarySearchTreeNode<Key, Value, Void>?) -> Int {
         guard let node else { return 0 }
         return 1 + size(of: node.left) + size(of: node.right)
     }
@@ -80,14 +80,14 @@ public struct ScapegoatTreeBalancingStrategy: TreeBalancingStrategy {
         (count / 3) * 2 + (count % 3) * 2 / 3
     }
 
-    private func rebuild<Key, Value>(_ root: TreeNode<Key, Value, Void>) -> TreeNode<Key, Value, Void> {
-        var nodes: [TreeNode<Key, Value, Void>] = []
+    private func rebuild<Key, Value>(_ root: BinarySearchTreeNode<Key, Value, Void>) -> BinarySearchTreeNode<Key, Value, Void> {
+        var nodes: [BinarySearchTreeNode<Key, Value, Void>] = []
         collect(root, into: &nodes)
         return build(nodes[...])
     }
 
     private func collect<Key, Value>(
-        _ node: TreeNode<Key, Value, Void>?, into nodes: inout [TreeNode<Key, Value, Void>]
+        _ node: BinarySearchTreeNode<Key, Value, Void>?, into nodes: inout [BinarySearchTreeNode<Key, Value, Void>]
     ) {
         guard let node else { return }
         collect(node.left, into: &nodes)
@@ -95,7 +95,7 @@ public struct ScapegoatTreeBalancingStrategy: TreeBalancingStrategy {
         collect(node.right, into: &nodes)
     }
 
-    private func build<Key, Value>(_ nodes: ArraySlice<TreeNode<Key, Value, Void>>) -> TreeNode<Key, Value, Void> {
+    private func build<Key, Value>(_ nodes: ArraySlice<BinarySearchTreeNode<Key, Value, Void>>) -> BinarySearchTreeNode<Key, Value, Void> {
         let middle = nodes.startIndex + nodes.count / 2
         let root = nodes[middle]
         root.left = middle > nodes.startIndex ? build(nodes[..<middle]) : nil

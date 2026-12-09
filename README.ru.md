@@ -73,6 +73,8 @@ precondition(connections.value(forKey: "lobby") == nil)
 
 ## Своя стратегия
 
+`BinarySearchTree.Node<Metadata>` задаёт тип узла для конкретного дерева. В обобщённых сигнатурах пользовательских стратегий используется `BinarySearchTreeNode<Key, Value, Metadata>`: тип узла общий для всех типов блокировки.
+
 Реализуйте `insert` и `remove` из протокола `TreeBalancingStrategy`. Каждый метод возвращает новый корень и может поворачивать, перекрашивать узлы или перестраивать поддерево. Дерево управляет блокировками, поиском и заменой значений. У стратегии могут быть собственные типы `State` для состояния дерева и `NodeMetadata` для метаданных узла. По умолчанию оба типа — `Void`.
 
 Если стратегия меняет форму дерева во время поиска, включите `rebalancesOnAccess` и реализуйте `access`. Тогда поиск выполняется под блокировкой записи.
@@ -84,16 +86,16 @@ struct BalanceOnlyOnInsert: TreeBalancingStrategy {
     func makeNodeMetadata() -> Int { avl.makeNodeMetadata() }
 
     func insert<Key: Comparable, Value>(
-        _ node: TreeNode<Key, Value, Int>, into root: TreeNode<Key, Value, Int>?,
+        _ node: BinarySearchTreeNode<Key, Value, Int>, into root: BinarySearchTreeNode<Key, Value, Int>?,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Int> {
+    ) -> BinarySearchTreeNode<Key, Value, Int> {
         avl.insert(node, into: root, count: count, state: &state)
     }
 
     func remove<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Int>,
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Int>,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Int>? {
+    ) -> BinarySearchTreeNode<Key, Value, Int>? {
         root.removing(key) { node in
             node.metadata = 1 + max(node.left?.metadata ?? 0, node.right?.metadata ?? 0)
             return node

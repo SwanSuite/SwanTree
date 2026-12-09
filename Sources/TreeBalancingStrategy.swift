@@ -22,10 +22,10 @@ public protocol TreeBalancingStrategy: Sendable {
     /// This method runs only when `rebalancesOnAccess` is enabled.
     func access<Key: Comparable, Value>(
         _ key: Key,
-        root: TreeNode<Key, Value, NodeMetadata>?,
+        root: BinarySearchTreeNode<Key, Value, NodeMetadata>?,
         count: Int,
         state: inout State
-    ) -> TreeNode<Key, Value, NodeMetadata>?
+    ) -> BinarySearchTreeNode<Key, Value, NodeMetadata>?
 
     /// Creates independent state for a new tree.
     func makeState() -> State
@@ -36,20 +36,20 @@ public protocol TreeBalancingStrategy: Sendable {
     /// Inserts a key known to be absent and returns the new root.
     /// `count` is the number of entries after insertion.
     func insert<Key: Comparable, Value>(
-        _ node: TreeNode<Key, Value, NodeMetadata>,
-        into root: TreeNode<Key, Value, NodeMetadata>?,
+        _ node: BinarySearchTreeNode<Key, Value, NodeMetadata>,
+        into root: BinarySearchTreeNode<Key, Value, NodeMetadata>?,
         count: Int,
         state: inout State
-    ) -> TreeNode<Key, Value, NodeMetadata>
+    ) -> BinarySearchTreeNode<Key, Value, NodeMetadata>
 
     /// Removes a key known to be present and returns the new root.
     /// `count` is the number of entries after removal.
     func remove<Key: Comparable, Value>(
         _ key: Key,
-        from root: TreeNode<Key, Value, NodeMetadata>,
+        from root: BinarySearchTreeNode<Key, Value, NodeMetadata>,
         count: Int,
         state: inout State
-    ) -> TreeNode<Key, Value, NodeMetadata>?
+    ) -> BinarySearchTreeNode<Key, Value, NodeMetadata>?
 }
 
 extension TreeBalancingStrategy {
@@ -57,10 +57,10 @@ extension TreeBalancingStrategy {
 
     public func access<Key: Comparable, Value>(
         _ key: Key,
-        root: TreeNode<Key, Value, NodeMetadata>?,
+        root: BinarySearchTreeNode<Key, Value, NodeMetadata>?,
         count: Int,
         state: inout State
-    ) -> TreeNode<Key, Value, NodeMetadata>? {
+    ) -> BinarySearchTreeNode<Key, Value, NodeMetadata>? {
         root
     }
 }
@@ -78,16 +78,16 @@ public struct UnbalancedTreeStrategy: TreeBalancingStrategy {
     public init() {}
 
     public func insert<Key: Comparable, Value>(
-        _ node: TreeNode<Key, Value, Void>, into root: TreeNode<Key, Value, Void>?,
+        _ node: BinarySearchTreeNode<Key, Value, Void>, into root: BinarySearchTreeNode<Key, Value, Void>?,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Void> {
+    ) -> BinarySearchTreeNode<Key, Value, Void> {
         root?.inserting(node) ?? node
     }
 
     public func remove<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Void>,
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Void>,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Void>? {
+    ) -> BinarySearchTreeNode<Key, Value, Void>? {
         root.removing(key)
     }
 }

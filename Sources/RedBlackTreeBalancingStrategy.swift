@@ -12,18 +12,18 @@ public struct RedBlackTreeBalancingStrategy: TreeBalancingStrategy {
     public func makeNodeMetadata() -> Bool { true }
 
     public func insert<Key: Comparable, Value>(
-        _ inserted: TreeNode<Key, Value, Bool>, into root: TreeNode<Key, Value, Bool>?,
+        _ inserted: BinarySearchTreeNode<Key, Value, Bool>, into root: BinarySearchTreeNode<Key, Value, Bool>?,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Bool> {
+    ) -> BinarySearchTreeNode<Key, Value, Bool> {
         let root = insertNode(inserted, into: root)
         root.metadata = false
         return root
     }
 
     public func remove<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Bool>,
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Bool>,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Bool>? {
+    ) -> BinarySearchTreeNode<Key, Value, Bool>? {
         if root.left?.metadata != true, root.right?.metadata != true {
             root.metadata = true
         }
@@ -33,8 +33,8 @@ public struct RedBlackTreeBalancingStrategy: TreeBalancingStrategy {
     }
 
     private func insertNode<Key: Comparable, Value>(
-        _ inserted: TreeNode<Key, Value, Bool>, into root: TreeNode<Key, Value, Bool>?
-    ) -> TreeNode<Key, Value, Bool> {
+        _ inserted: BinarySearchTreeNode<Key, Value, Bool>, into root: BinarySearchTreeNode<Key, Value, Bool>?
+    ) -> BinarySearchTreeNode<Key, Value, Bool> {
         guard let root else { return inserted }
         if inserted.key < root.key {
             root.left = insertNode(inserted, into: root.left)
@@ -45,8 +45,8 @@ public struct RedBlackTreeBalancingStrategy: TreeBalancingStrategy {
     }
 
     private func removeNode<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Bool>
-    ) -> TreeNode<Key, Value, Bool>? {
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Bool>
+    ) -> BinarySearchTreeNode<Key, Value, Bool>? {
         var node = root
         // Move a red link toward the branch we descend so a leaf can be removed
         // without reducing the number of black links on its path.
@@ -83,7 +83,7 @@ public struct RedBlackTreeBalancingStrategy: TreeBalancingStrategy {
         return balance(node)
     }
 
-    private func balance<Key, Value>(_ root: TreeNode<Key, Value, Bool>) -> TreeNode<Key, Value, Bool> {
+    private func balance<Key, Value>(_ root: BinarySearchTreeNode<Key, Value, Bool>) -> BinarySearchTreeNode<Key, Value, Bool> {
         var node = root
         if node.right?.metadata == true, node.left?.metadata != true {
             node = rotateLeft(node)
@@ -97,7 +97,7 @@ public struct RedBlackTreeBalancingStrategy: TreeBalancingStrategy {
         return node
     }
 
-    private func moveRedLeft<Key, Value>(_ node: TreeNode<Key, Value, Bool>) -> TreeNode<Key, Value, Bool> {
+    private func moveRedLeft<Key, Value>(_ node: BinarySearchTreeNode<Key, Value, Bool>) -> BinarySearchTreeNode<Key, Value, Bool> {
         flipColors(node)
         guard let right = node.right, right.left?.metadata == true else { return node }
         node.right = rotateRight(right)
@@ -106,7 +106,7 @@ public struct RedBlackTreeBalancingStrategy: TreeBalancingStrategy {
         return pivot
     }
 
-    private func moveRedRight<Key, Value>(_ node: TreeNode<Key, Value, Bool>) -> TreeNode<Key, Value, Bool> {
+    private func moveRedRight<Key, Value>(_ node: BinarySearchTreeNode<Key, Value, Bool>) -> BinarySearchTreeNode<Key, Value, Bool> {
         flipColors(node)
         guard node.left?.left?.metadata == true else { return node }
         let pivot = rotateRight(node)
@@ -114,20 +114,20 @@ public struct RedBlackTreeBalancingStrategy: TreeBalancingStrategy {
         return pivot
     }
 
-    private func flipColors<Key, Value>(_ node: TreeNode<Key, Value, Bool>) {
+    private func flipColors<Key, Value>(_ node: BinarySearchTreeNode<Key, Value, Bool>) {
         node.metadata.toggle()
         node.left?.metadata.toggle()
         node.right?.metadata.toggle()
     }
 
-    private func rotateLeft<Key, Value>(_ node: TreeNode<Key, Value, Bool>) -> TreeNode<Key, Value, Bool> {
+    private func rotateLeft<Key, Value>(_ node: BinarySearchTreeNode<Key, Value, Bool>) -> BinarySearchTreeNode<Key, Value, Bool> {
         let pivot = node.rotateLeft()
         pivot.metadata = node.metadata
         node.metadata = true
         return pivot
     }
 
-    private func rotateRight<Key, Value>(_ node: TreeNode<Key, Value, Bool>) -> TreeNode<Key, Value, Bool> {
+    private func rotateRight<Key, Value>(_ node: BinarySearchTreeNode<Key, Value, Bool>) -> BinarySearchTreeNode<Key, Value, Bool> {
         let pivot = node.rotateRight()
         pivot.metadata = node.metadata
         node.metadata = true

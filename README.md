@@ -71,6 +71,8 @@ Pass `balancing: .splay` to move the accessed node (or the last node visited on 
 
 ## Custom strategies
 
+`BinarySearchTree.Node<Metadata>` names the node type for a concrete tree. Custom strategies use `BinarySearchTreeNode<Key, Value, Metadata>` in their generic signatures, since nodes are shared across lock types.
+
 Custom strategies conform to `TreeBalancingStrategy` and implement `insert` and `remove`. Each method returns the new root and can rotate nodes, recolor them, or rebuild a subtree. The tree handles locking, lookup, and value replacement. A strategy may define its own `State` for each tree and `NodeMetadata` for each node. Both default to `Void`. Strategies that change the tree during lookup can enable `rebalancesOnAccess` and implement `access`. Those lookups acquire the write lock.
 
 ```swift
@@ -80,16 +82,16 @@ struct BalanceOnlyOnInsert: TreeBalancingStrategy {
     func makeNodeMetadata() -> Int { avl.makeNodeMetadata() }
 
     func insert<Key: Comparable, Value>(
-        _ node: TreeNode<Key, Value, Int>, into root: TreeNode<Key, Value, Int>?,
+        _ node: BinarySearchTreeNode<Key, Value, Int>, into root: BinarySearchTreeNode<Key, Value, Int>?,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Int> {
+    ) -> BinarySearchTreeNode<Key, Value, Int> {
         avl.insert(node, into: root, count: count, state: &state)
     }
 
     func remove<Key: Comparable, Value>(
-        _ key: Key, from root: TreeNode<Key, Value, Int>,
+        _ key: Key, from root: BinarySearchTreeNode<Key, Value, Int>,
         count: Int, state: inout Void
-    ) -> TreeNode<Key, Value, Int>? {
+    ) -> BinarySearchTreeNode<Key, Value, Int>? {
         root.removing(key) { node in
             node.metadata = 1 + max(node.left?.metadata ?? 0, node.right?.metadata ?? 0)
             return node

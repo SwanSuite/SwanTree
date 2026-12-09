@@ -120,9 +120,14 @@ public final class BinarySearchTree<Key: Comparable & Sendable, Value: Sendable,
 
     func root<Strategy: TreeBalancingStrategy>(
         using strategy: Strategy.Type
-    ) -> TreeNode<Key, Value, Strategy.NodeMetadata>? {
+    ) -> Node<Strategy.NodeMetadata>? {
         (storage as? StrategyTreeStorage<Key, Value, Strategy>)?.root
     }
+}
+
+extension BinarySearchTree {
+    /// A node used by this tree's balancing strategies, independent of its lock.
+    public typealias Node<Metadata> = BinarySearchTreeNode<Key, Value, Metadata>
 }
 
 private protocol TreeStorage<Key, Value>: AnyObject {
@@ -145,7 +150,7 @@ private protocol TreeStorage<Key, Value>: AnyObject {
 }
 
 private final class StrategyTreeStorage<Key: Comparable, Value, Strategy: TreeBalancingStrategy>: TreeStorage {
-    typealias Node = TreeNode<Key, Value, Strategy.NodeMetadata>
+    typealias Node = BinarySearchTreeNode<Key, Value, Strategy.NodeMetadata>
 
     private let strategy: Strategy
     private var state: Strategy.State
