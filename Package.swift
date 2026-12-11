@@ -4,9 +4,18 @@ import PackageDescription
 
 let package = Package(
     name: "SwanTree",
-    platforms: [.macOS(.v13), .iOS(.v16), .tvOS(.v16), .watchOS(.v9)],
-    products: [.library(name: "SwanTree", targets: ["SwanTree"])],
-    dependencies: [.package(url: "https://github.com/SwanSuite/SwanCore", from: "1.0.0")],
+    platforms: [
+        .macOS(.v13),
+        .iOS(.v16),
+        .tvOS(.v16),
+        .watchOS(.v9)
+    ],
+    products: [
+        .library(name: "SwanTree", targets: ["SwanTree"])
+    ],
+    dependencies: [
+        .package(url: "https://github.com/SwanSuite/SwanCore", from: "1.0.0")
+    ],
     targets: [
         .target(
             name: "SwanTree",
@@ -15,7 +24,10 @@ let package = Package(
         ),
         .testTarget(
             name: "SwanTreeTests",
-            dependencies: ["SwanTree", .product(name: "SwanCore", package: "SwanCore")],
+            dependencies: [
+                "SwanTree",
+                .product(name: "SwanCore", package: "SwanCore")
+            ],
             path: "Tests"
         )
     ]
