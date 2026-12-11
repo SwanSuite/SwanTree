@@ -134,12 +134,12 @@ let customTree = BinarySearchTree<Int, String, RWLock>(balancing: BalanceOnlyOnI
 
 ## Требования
 
-Swift 6.0 или новее. macOS 13, iOS 16, tvOS 16 или watchOS 9 и новее.
+Swift 6.0 или новее. macOS 10.15, iOS 13, tvOS 16 или watchOS 6 и новее.
 
 ## Подключение
 
 Добавьте пакет в Xcode и подключите продукт `SwanTree` либо добавьте зависимость в манифест своего Swift-пакета.
 
 ```swift
-.package(url: "https://github.com/SwanSuite/SwanTree", from: "1.0.0")
+.package(url: "https://github.com/SwanSuite/SwanTree", from: "1.3.0")
 ```

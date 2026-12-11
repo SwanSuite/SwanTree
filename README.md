@@ -130,12 +130,12 @@ Use a synchronizing lock such as `RWLock` when sharing the tree across threads. 
 
 ## Requirements
 
-Requires Swift 6, macOS 13+, iOS 16+, tvOS 16+, or watchOS 9+.
+Requires Swift 6, macOS 10.15+, iOS 13+, tvOS 13+, or watchOS 6+.
 
 ## Installation
 
 Add the package in Xcode and link the `SwanTree` product, or add this dependency to your Swift package.
 
 ```swift
-.package(url: "https://github.com/SwanSuite/SwanTree", from: "1.0.0")
+.package(url: "https://github.com/SwanSuite/SwanTree", from: "1.3.0")
 ```
