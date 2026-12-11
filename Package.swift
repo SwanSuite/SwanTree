@@ -1,10 +1,4 @@
 // swift-tools-version: 6.0
-//
-//  Package.swift
-//  SwanTree
-//
-//  Copyright © 2026 SwanSuite. Licensed under the MIT License.
-//
 
 import PackageDescription
 
