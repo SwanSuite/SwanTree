@@ -1,11 +1,33 @@
 # SwanTree
 
-[![Swift 6](https://img.shields.io/badge/Swift-6-52B1F4.svg)](https://www.swift.org/)
+[![Swift 6](https://img.shields.io/badge/Swift-6-F49124.svg)](https://www.swift.org/)
 [![Swift Package Manager](https://img.shields.io/badge/Swift_Package_Manager-compatible-52B1F4.svg)](https://www.swift.org/documentation/package-manager/)
-![Платформы](https://img.shields.io/badge/platforms-macOS_%7C_iOS_%7C_tvOS_%7C_watchOS-lightgrey.svg)
-[![MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platforms](https://img.shields.io/badge/platforms-macOS_%7C_iOS_%7C_tvOS_%7C_watchOS-52B1F4.svg)](#требования)
+![Repository Size](https://img.shields.io/github/repo-size/SwanSuite/SwanTree?color=lightgray)
+[![GitHub release](https://img.shields.io/github/v/release/SwanSuite/SwanTree?color=52B1F4)](https://github.com/SwanSuite/SwanTree/releases)
 
 [![English](https://img.shields.io/badge/Language-English-EBAC73.svg)](README.md)
+
+## Требования
+
+Swift 6.0 или новее.
+
+| Платформа | Минимальная версия |
+| --- | ---: |
+| iOS | 13 |
+| macOS | 10.15 |
+| tvOS | 13 |
+| watchOS | 6 |
+
+## Подключение
+
+Добавьте пакет в Xcode и подключите продукт `SwanTree` либо добавьте зависимость в манифест своего Swift-пакета.
+
+```swift
+.package(url: "https://github.com/SwanSuite/SwanTree", from: "1.3.0")
+```
+
+## Обзор
 
 SwanTree — пакет Swift для хранения пар «ключ–значение» в двоичном дереве поиска. Типы блокировок предоставляет SwanCore.
 
@@ -131,15 +153,3 @@ let customTree = BinarySearchTree<Int, String, RWLock>(balancing: BalanceOnlyOnI
 ```
 
 При совместном доступе из нескольких потоков используйте блокировку, например `RWLock`. С `VoidLock` ограничьте доступ одним контекстом или синхронизируйте его снаружи. Порядок ключей должен оставаться стабильным, пока они хранятся в дереве.
-
-## Требования
-
-Swift 6.0 или новее. macOS 10.15, iOS 13, tvOS 16 или watchOS 6 и новее.
-
-## Подключение
-
-Добавьте пакет в Xcode и подключите продукт `SwanTree` либо добавьте зависимость в манифест своего Swift-пакета.
-
-```swift
-.package(url: "https://github.com/SwanSuite/SwanTree", from: "1.3.0")
-```
